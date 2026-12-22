@@ -2,7 +2,7 @@
 
 ## Project-Specific Overrides
 
-- **Backend:** Convex. There is no NestJS or Prisma here; ignore rules below that assume them.
+- **Backend:** Convex. There is no NestJS or Prisma here; ignore rules below and in `AGENTS.md` that assume them.
 - **Mobile styling:** NativeWind, not Uniwind.
 - **Server data:** hooks from `convex/react`, not TanStack Query. React Hook Form and Zod are not installed.
 
@@ -164,11 +164,9 @@ UI never calls services directly. Services never import React or hooks.
 
 | Need | Library |
 |------|---------|
-| Server state | **TanStack Query** (never Redux/Context for server data) |
+| Server state | `convex/react` hooks (never Redux/Context for server data) |
 | Client state (global) | **Zustand** (never Redux unless justified) |
 | Client state (local) | `useState` / `useReducer` |
-| Forms | **React Hook Form + Zod** (`@hookform/resolvers/zod`) |
-| Validation | **Zod** (shared schemas in monorepo lib) |
 | Date | **date-fns** (tree-shakeable) — NOT moment |
 | Math / decimals | Native + `toFixed` for display. Use Decimal.js only for money |
 
@@ -196,7 +194,7 @@ UI never calls services directly. Services never import React or hooks.
   receive stable props.
 - **Event handlers in `useCallback`** if passed to memoized children.
 - **Avoid `useEffect` for derived state.** Compute during render.
-- **Do not mount effects that fetch** — use TanStack Query.
+- **Do not mount effects that fetch** — use `convex/react` hooks.
 
 ---
 
@@ -314,7 +312,7 @@ Only use `style={{...}}` when `className` can't express it:
 
 - **Validate at boundaries only.** User input (HTTP body, URL params),
   external API responses, webhook payloads. Don't validate internal code.
-- **Zod everywhere at the boundary.** Not just "most of the time".
+- **Validate at every boundary**, not just most of the time. Zod is not installed: ask before you add it.
 
 ### OWASP Top 10
 
@@ -326,6 +324,16 @@ Only use `style={{...}}` when `className` can't express it:
 - **Rate limiting:** Every public endpoint.
 - **Logging:** Never log passwords, full tokens, PII. Hash sensitive values
   before logging.
+
+---
+
+## 15. Accessibility
+
+- **Labels on all form fields.** `<label htmlFor>` or `aria-label`.
+- **Keyboard navigation:** focus trap in modals, Escape closes.
+- **Color contrast:** WCAG AA minimum (4.5:1 for text).
+- **Screen readers:** semantic HTML (`<nav>`, `<main>`, `<article>`).
+  React Native: `accessibilityLabel`, `accessibilityRole`.
 
 ---
 
@@ -341,7 +349,7 @@ If you find a convention that contradicts the actual codebase, do **one** of:
 **Never silently follow the doc if the codebase shows the opposite pattern
 at scale.** The codebase is the ground truth; the doc is the intent.
 
-## Rules kept from trimmed sections
+## Additional rules
 
 - Components accepting `onPress`, `onChange`, etc. MUST call them consistently — don't silently swallow events.
 - **IDOR defense:** never trust client-sent IDs without an ownership check.
